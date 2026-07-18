@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Alumni Network Platform{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+  <p class="eyebrow">Institutional Alumni Engagement</p>
+  <h1 class="section-title mb-3">Alumni Network Platform</h1>
+  <p class="text-muted">
+    A formal digital platform for colleges, students, and alumni to maintain verified profiles, share institutional updates, coordinate events, and access career opportunities.
+  </p>
+  <p class="text-muted small mb-4">
+    Continue by selecting the appropriate role for student, alumni, or college access.
+  </p>
+  <div class="d-flex flex-wrap gap-2 justify-content-center">
+    <a class="btn btn-primary" href="{{ url_for('role_select', next='login') }}">Sign in</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('role_select', next='register') }}">Create account</a>
+  </div>
+</div>
+{% endblock %}

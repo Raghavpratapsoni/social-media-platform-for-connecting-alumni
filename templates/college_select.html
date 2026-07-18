@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Select College - Alumni Network Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card card-shadow">
+      <div class="card-body p-4">
+        <h4 class="mb-3">Select Your College</h4>
+        <form method="post" action="{{ url_for('college_select') }}">
+          <div class="mb-3">
+            <label class="form-label">College or University *</label>
+            <select name="college" class="form-control" required>
+              <option value="">Select a registered college</option>
+              {% for college in colleges %}
+                <option value="{{ college }}">{{ college }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <input type="hidden" name="next" value="{{ next }}">
+
+          <button type="submit" class="btn btn-primary w-100">Next</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

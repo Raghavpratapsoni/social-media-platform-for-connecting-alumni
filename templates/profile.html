@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Profile - {{ profile_user.name }}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card card-shadow profile-panel">
+      <div class="card-body p-4 p-lg-5 text-center profile-panel-body">
+        <img src="{{ url_for('uploaded_file', filename=profile_user.profile_pic) }}" class="profile-avatar mb-4" alt="{{ profile_user.name }}">
+        <p class="eyebrow">{% if profile_user.user_type == 'college' %}College Profile{% else %}Member Profile{% endif %}</p>
+        <h1 class="section-title mb-2">{{ profile_user.name }}</h1>
+
+        <div class="profile-meta">
+          <span class="profile-pill">{{ profile_user.college or 'College not added' }}</span>
+          <span class="profile-pill text-uppercase">{{ profile_user.user_type or 'Member' }}</span>
+        </div>
+
+        {% if profile_user.user_type == 'college' %}
+          <p class="profile-summary">
+            {{ college_record.about or profile_user.bio or 'Use the college profile to introduce the campus, its strengths, and who members should contact.' }}
+          </p>
+        {% elif profile_user.user_type == 'alumni' and (profile_user.job_title or profile_user.current_company) %}
+          <p class="profile-summary">
+            {% if profile_user.job_title and profile_user.current_company %}
+              {{ profile_user.job_title }} at {{ profile_user.current_company }}
+            {% elif profile_user.job_title %}
+              {{ profile_user.job_title }}
+            {% else %}
+              {{ profile_user.current_company }}
+            {% endif %}
+          </p>
+        {% elif profile_user.user_type == 'alumni' and profile_user.employment_status %}
+          <p class="profile-summary">{{ employment_status_label(profile_user.employment_status) }}</p>
+        {% elif profile_user.bio %}
+          <p class="profile-summary">{{ profile_user.bio }}</p>
+        {% else %}
+          <p class="profile-summary">A concise profile helps students and alumni connect with the right people faster.</p>
+        {% endif %}
+
+        {% set show_sidebar_details = current_user or is_own_profile or profile_user.user_type == 'college' or profile_college_website %}
+        {% if show_sidebar_details %}
+          <div class="profile-sidebar-grid text-start mb-4">
+            {% if current_user %}
+              <div class="detail-item">
+                <div class="detail-label">Phone Number</div>
+                <div class="detail-value">{{ profile_user.phone_no or 'Not added' }}</div>
+              </div>
+            {% endif %}
+
+            {% if is_own_profile or profile_user.user_type == 'college' %}
+              <div class="detail-item">
+                <div class="detail-label">Registered Email</div>
+                <div class="detail-value">{{ profile_user.email }}</div>
+              </div>
+            {% endif %}
+
+            {% if profile_college_website %}
+              <div class="detail-item">
+                <div class="detail-label">College Website</div>
+                <div class="detail-value">
+                  <a href="{{ profile_college_website }}" target="_blank" rel="noopener noreferrer">Visit official website</a>
+                </div>
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        {% if is_own_profile %}
+          <div class="action-row">
+            <a class="btn btn-primary" href="{{ url_for('update_profile') }}">Edit profile</a>
+          </div>
+        {% elif current_user %}
+          <div class="action-row">
+            <a class="btn btn-outline-secondary" href="{{ url_for('chat', receiver_id=profile_user.id) }}">Message</a>
+            {% if connection_status == 'accepted' %}
+              <span class="badge bg-success align-self-center">Connected</span>
+            {% elif connection_status == 'pending' %}
+              <span class="badge bg-warning text-dark align-self-center">Pending</span>
+            {% elif can_connect %}
+              <a class="btn btn-primary" href="{{ url_for('connect', user_id=profile_user.id) }}">Connect</a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    {% if profile_user.user_type == 'college' %}
+      <div class="page-hero mb-4">
+        <p class="eyebrow">College Overview</p>
+        <h2 class="section-title mb-2">Institution snapshot</h2>
+        <p class="section-copy mb-0">
+          Share the campus story, academic leadership, and the details members need when they browse colleges in the network.
+        </p>
+      </div>
+
+      <div class="card card-shadow mb-4 profile-section-card">
+        <div class="card-body p-4">
+          <div class="section-stack mb-3">
+            <p class="eyebrow">About</p>
+            <p class="section-copy mb-0">A short overview of the campus, community, and what members should know first.</p>
+          </div>
+          <div class="detail-item detail-item-wide">
+            <div class="detail-value info-copy">{{ college_record.about or 'No college overview has been added yet.' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-shadow mb-4 profile-section-card">
+        <div class="card-body p-4">
+          <div class="section-stack mb-3">
+            <p class="eyebrow">Leadership</p>
+            <p class="section-copy mb-0">Key academic and administrative contacts presented in a cleaner, easier-to-scan layout.</p>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Principal / Director</div>
+              <div class="detail-value">{{ college_record.principal_name or 'Not added' }}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Head of Department</div>
+              <div class="detail-value">{{ college_record.head_of_department or 'Not added' }}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Primary Contact</div>
+              <div class="detail-value">{{ college_record.contact_person or 'Not added' }}</div>
+            </div>
+            <div class="detail-item detail-item-wide">
+              <div class="detail-label">Website</div>
+              <div class="detail-value">
+                {% if college_record.website_url %}
+                  <a href="{{ college_record.website_url }}" target="_blank" rel="noopener noreferrer">{{ college_record.website_url }}</a>
+                {% else %}
+                  Not added
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="page-hero mb-4">
+        <p class="eyebrow">Profile Overview</p>
+        <h2 class="section-title mb-2">
+          {% if profile_user.user_type == 'alumni' %}Academic and professional snapshot{% else %}Academic snapshot{% endif %}
+        </h2>
+        <p class="section-copy mb-0">
+          A cleaner profile makes it easier for members to understand background, timeline, and current role at a glance.
+        </p>
+      </div>
+
+      <div class="card card-shadow mb-4 profile-section-card">
+        <div class="card-body p-4">
+          <div class="section-stack mb-3">
+            <p class="eyebrow">Academic Details</p>
+            <p class="section-copy mb-0">Program, batch, and graduation details arranged as individual cards instead of one long block.</p>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Course</div>
+              <div class="detail-value">{{ profile_user.course or 'Not added' }}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Batch</div>
+              <div class="detail-value">{{ profile_user.batch or 'Not added' }}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">{% if profile_user.user_type == 'student' %}Expected Graduation Year{% else %}Passout Year{% endif %}</div>
+              <div class="detail-value">{{ profile_user.grad_year or 'Not added' }}</div>
+            </div>
+            {% if profile_user.user_type == 'student' %}
+              <div class="detail-item">
+                <div class="detail-label">College Roll Number</div>
+                <div class="detail-value">{{ profile_user.college_roll_no or 'Not added' }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">University Roll Number</div>
+                <div class="detail-value">{{ profile_user.university_roll_no or 'Not added' }}</div>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if profile_user.user_type == 'alumni' %}
+        <div class="card card-shadow mb-4 profile-section-card">
+          <div class="card-body p-4">
+            <div class="section-stack mb-3">
+              <p class="eyebrow">Professional Details</p>
+              <p class="section-copy mb-0">Work status, company, and role are grouped separately so each item reads more clearly.</p>
+            </div>
+            <div class="detail-grid">
+              <div class="detail-item">
+                <div class="detail-label">Current Status</div>
+                <div class="detail-value">{{ employment_status_label(profile_user.employment_status) or 'Not added' }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Company Name</div>
+                <div class="detail-value">{{ profile_user.current_company or 'Not added' }}</div>
+              </div>
+              <div class="detail-item">
+                <div class="detail-label">Position</div>
+                <div class="detail-value">{{ profile_user.job_title or 'Not added' }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="card card-shadow profile-section-card">
+        <div class="card-body p-4">
+          <div class="section-stack mb-3">
+            <p class="eyebrow">About</p>
+            <p class="section-copy mb-0">Skills stay compact while the bio gets its own larger space for a cleaner reading rhythm.</p>
+          </div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Skills</div>
+              <div class="detail-value">{{ profile_user.skills or 'Not added' }}</div>
+            </div>
+            <div class="detail-item detail-item-wide">
+              <div class="detail-label">Bio</div>
+              <div class="detail-value info-copy">{{ profile_user.bio or 'Not added' }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

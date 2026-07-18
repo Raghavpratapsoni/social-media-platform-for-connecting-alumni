@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Schedule Event{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card card-shadow p-3">
+      <h5>Schedule Event</h5>
+      <form method="post" enctype="multipart/form-data" action="{{ url_for('new_event') }}">
+        <div class="mb-3">
+          <label class="form-label">Title</label>
+          <input name="title" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" required></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Date & time</label>
+          <input name="date" class="form-control" type="datetime-local" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Location</label>
+          <input name="location" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Image</label>
+          <input name="image" type="file" class="form-control">
+        </div>
+        <button class="btn btn-success">Publish Event</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

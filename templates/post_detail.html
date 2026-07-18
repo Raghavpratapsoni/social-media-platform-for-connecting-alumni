@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Post{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card card-shadow p-3">
+      <h5>{{ post.author.name }}</h5>
+      <p class="text-muted small">{{ post.created_at.strftime('%b %d %H:%M') }}</p>
+      <p>{{ post.content }}</p>
+      {% if post.image %}
+        {% if is_video_file(post.image) %}
+          <video controls class="img-fluid">
+            <source src="{{ url_for('uploaded_file', filename=post.image) }}" type="video/mp4">
+          </video>
+        {% elif is_pdf_file(post.image) %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('uploaded_file', filename=post.image) }}" target="_blank" rel="noopener noreferrer">Open attachment</a>
+        {% else %}
+          <img src="{{ url_for('uploaded_file', filename=post.image) }}" class="img-fluid">
+        {% endif %}
+      {% endif %}
+
+      <hr>
+      <h6>Comments</h6>
+      {% for c in post.comments %}
+        <div class="mb-2"><strong>{{ c.author.name }}</strong> <small class="text-muted">{{ c.created_at.strftime('%b %d') }}</small><div>{{ c.content }}</div></div>
+      {% else %}
+        <p class="text-muted">No comments.</p>
+      {% endfor %}
+
+      <form method="post" action="{{ url_for('add_post_comment', post_id=post.id) }}">
+        <div class="input-group mt-3">
+          <input name="content" class="form-control" placeholder="Write a comment...">
+          <button class="btn btn-primary" type="submit">Comment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

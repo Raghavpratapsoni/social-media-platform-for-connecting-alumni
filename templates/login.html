@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Sign In - Alumni Network Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card card-shadow">
+      <div class="card-body p-4">
+        <h4 class="mb-1">
+          {% if user_type == 'alumni' %}
+            Alumni Sign In
+          {% elif user_type == 'college' %}
+            College Sign In
+          {% else %}
+            Student Sign In
+          {% endif %}
+        </h4>
+        <p class="text-muted small mb-4">
+          {% if user_type == 'alumni' %}
+            <span class="badge bg-info">Alumni</span>
+          {% elif user_type == 'college' %}
+            <span class="badge bg-secondary">College</span>
+          {% else %}
+            <span class="badge bg-primary">Student</span>
+          {% endif %}
+        </p>
+
+        <form method="post" action="{{ url_for('login') }}">
+          <div class="mb-3">
+            <label class="form-label">
+              {% if user_type == 'student' %}
+                College Email *
+              {% elif user_type == 'college' %}
+                Official Contact Email *
+              {% else %}
+                Registered Email *
+              {% endif %}
+            </label>
+            <input name="email" class="form-control" type="email" required autofocus>
+            <small class="text-muted">
+              {% if user_type == 'student' %}
+                Use the official college email you registered with.
+              {% elif user_type == 'college' %}
+                Use the contact email chosen during college registration. Sign-in is enabled after approval.
+              {% else %}
+                Sign in is restricted to alumni accounts.
+              {% endif %}
+            </small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password *</label>
+            <input name="password" class="form-control" type="password" required>
+            <div class="text-end mt-2">
+              <small><a href="{{ url_for('forgot_password') }}">Forgot password?</a></small>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2 mb-3">
+            <button type="submit" class="btn btn-primary">
+              {% if user_type == 'alumni' %}
+                Sign In as Alumni
+              {% elif user_type == 'college' %}
+                Sign In as College
+              {% else %}
+                Sign In as Student
+              {% endif %}
+            </button>
+          </div>
+        </form>
+
+        <hr>
+        <p class="text-center mb-2">
+          <small>Need an account? <a href="{{ url_for('register') }}">Register here</a></small>
+        </p>
+        <p class="text-center">
+          <small><a href="{{ url_for('role_select', next='login') }}">Change account category</a></small>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Create Community Update{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card card-shadow p-3">
+      <h5>Create Community Update</h5>
+      <form method="post" enctype="multipart/form-data" action="{{ url_for('new_post') }}">
+        <div class="mb-3">
+          <label class="form-label">Update Details</label>
+          <textarea name="content" class="form-control" rows="4" placeholder="Share a professional update, announcement, achievement, or discussion topic." required></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Attachment</label>
+          <input name="image" type="file" class="form-control">
+          <small class="text-muted">PNG, JPG, JPEG, GIF, PDF, and MP4 files are supported.</small>
+        </div>
+        <button class="btn btn-success">Publish Update</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

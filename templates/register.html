@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block title %}Register - Alumni Network Platform{% endblock %}
+
+{% block content %}
+<div class="page-hero mb-4">
+  <div class="row g-4 align-items-end">
+    <div class="col-lg-8">
+      <p class="eyebrow">Join The Network</p>
+      <h1 class="section-title mb-2">
+        {% if user_type == 'alumni' %}Create your alumni profile{% else %}Create your student profile{% endif %}
+      </h1>
+      <p class="section-copy mb-0">
+        Add the details other members will use to recognize your academic background and connect with you more easily.
+      </p>
+    </div>
+    <div class="col-lg-4">
+      <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+        {% if user_type == 'alumni' %}
+          <span class="hero-chip role-alumni">Alumni</span>
+        {% else %}
+          <span class="hero-chip role-student">Student</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-10 col-xl-9">
+    <div class="card card-shadow">
+      <div class="card-body p-4 p-lg-5">
+        <form method="post" action="{{ url_for('register') }}">
+          <div class="form-section">
+            <p class="eyebrow">College Details</p>
+            <p class="form-note mb-4">
+              Only colleges that have been approved by admin are available here.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label class="form-label">Registered College *</label>
+                <select name="college" class="form-select" required>
+                  <option value="">Select a registered college</option>
+                  {% for college in registered_colleges %}
+                    <option value="{{ college.name }}">{{ college.name }}</option>
+                  {% endfor %}
+                </select>
+                {% if not registered_colleges %}
+                  <small class="form-note d-block mt-2">
+                    No college has registered yet. <a href="{{ url_for('register_college') }}">Register a college first</a>.
+                  </small>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <p class="eyebrow">Account Details</p>
+            <p class="form-note mb-4">
+              Use the email and phone number you want visible inside the network for profile and sign-in access.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">
+                  {% if user_type == 'student' %}College Email *{% else %}Registered Email *{% endif %}
+                </label>
+                <input
+                  name="email"
+                  class="form-control"
+                  type="email"
+                  placeholder="{% if user_type == 'student' %}name@college.edu{% else %}name@example.com{% endif %}"
+                  required
+                  autofocus
+                >
+                <small class="form-note d-block mt-2">
+                  {% if user_type == 'student' %}
+                    Must use the official email domain of the college you selected above.
+                  {% else %}
+                    Use the email you want to receive alumni network updates on.
+                  {% endif %}
+                </small>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Full Name *</label>
+                <input name="name" class="form-control" type="text" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Date of Birth *</label>
+                <input name="date_of_birth" class="form-control" type="date" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone Number *</label>
+                <input
+                  name="phone_no"
+                  class="form-control"
+                  type="tel"
+                  inputmode="numeric"
+                  pattern="[0-9]{10}"
+                  maxlength="10"
+                  placeholder="9876543210"
+                  required
+                >
+                <small class="form-note d-block mt-2">Enter exactly 10 digits. Visible to signed-in members on your profile.</small>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Password *</label>
+                <input name="password" class="form-control" type="password" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <p class="eyebrow">Academic Details</p>
+            <p class="form-note mb-4">
+              These details help the network place you with the right college, batch, and degree history.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">{% if user_type == 'student' %}Expected Graduation Year *{% else %}Passout Year *{% endif %}</label>
+                <input name="grad_year" class="form-control" type="text" placeholder="2026" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">{% if user_type == 'student' %}Course *{% else %}Course / Degree *{% endif %}</label>
+                <select name="course" id="courseSelect" class="form-select" required>
+                  <option value="">Select course</option>
+                  {% for course in course_options %}
+                    <option value="{{ course }}">{{ course }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6 d-none" id="branchField">
+                <label class="form-label">Branch *</label>
+                <select name="course_branch" id="branchSelect" class="form-select" disabled>
+                  <option value="">Select branch</option>
+                  {% for branch in btech_branch_options %}
+                    <option value="{{ branch }}">{{ branch }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Batch *</label>
+                <input
+                  name="batch"
+                  class="form-control"
+                  type="text"
+                  pattern="[0-9]{4}-[0-9]{4}"
+                  placeholder="2022-2026"
+                  required
+                >
+                <small class="form-note d-block mt-2">Use year range format like `2022-2026`.</small>
+              </div>
+              {% if user_type == 'student' %}
+                <div class="col-md-6">
+                  <label class="form-label">College Roll Number *</label>
+                  <input
+                    name="college_roll_no"
+                    class="form-control"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]+"
+                    required
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">University Roll Number *</label>
+                  <input
+                    name="university_roll_no"
+                    class="form-control"
+                    type="text"
+                    inputmode="numeric"
+                    pattern="[0-9]+"
+                    required
+                  >
+                </div>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if user_type == 'alumni' %}
+            <div class="form-section">
+              <p class="eyebrow">Professional Details</p>
+              <p class="form-note mb-4">
+                Choose the option that best matches your current path. Company and role details are only needed when they actually apply.
+              </p>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Current Work Status *</label>
+                  <select name="employment_status" id="employmentStatusRegister" class="form-select" required>
+                    <option value="">Select status</option>
+                    {% for value, label in employment_status_options %}
+                      <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6" id="companyFieldRegister">
+                  <label class="form-label" id="companyLabelRegister">Company / Organization</label>
+                  <input name="current_company" id="companyInputRegister" class="form-control" type="text" placeholder="Google, Startup, Placement Cell">
+                </div>
+                <div class="col-md-6" id="jobTitleFieldRegister">
+                  <label class="form-label" id="jobTitleLabelRegister">Current Role / Title</label>
+                  <input name="job_title" id="jobTitleInputRegister" class="form-control" type="text" placeholder="Software Engineer, Founder, Research Scholar">
+                </div>
+                <div class="col-md-12">
+                  <small class="form-note d-block" id="employmentHelpRegister">
+                    Pick the option that fits you today. You can update this later from your profile.
+                  </small>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">
+              {% if user_type == 'alumni' %}Create Alumni Account{% else %}Create Student Account{% endif %}
+            </button>
+          </div>
+        </form>
+
+        <div class="soft-divider"></div>
+        <div class="pt-4 text-center">
+          <p class="mb-2"><small>Already have an account? <a href="{{ url_for('login') }}">Sign in here</a></small></p>
+          <p class="mb-1"><small><a href="{{ url_for('role_select', next='register') }}">Change role?</a></small></p>
+          <p class="mb-0"><small><a href="{{ url_for('register_college') }}">Register a college</a></small></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const courseSelect = document.getElementById('courseSelect');
+    const branchField = document.getElementById('branchField');
+    const branchSelect = document.getElementById('branchSelect');
+    const employmentStatus = document.getElementById('employmentStatusRegister');
+    const companyField = document.getElementById('companyFieldRegister');
+    const companyInput = document.getElementById('companyInputRegister');
+    const companyLabel = document.getElementById('companyLabelRegister');
+    const jobTitleField = document.getElementById('jobTitleFieldRegister');
+    const jobTitleInput = document.getElementById('jobTitleInputRegister');
+    const jobTitleLabel = document.getElementById('jobTitleLabelRegister');
+    const employmentHelp = document.getElementById('employmentHelpRegister');
+
+    if (!courseSelect || !branchField || !branchSelect) {
+      return;
+    }
+
+    function syncBranchField() {
+      const isBtech = courseSelect.value === 'B.Tech';
+      branchField.classList.toggle('d-none', !isBtech);
+      branchSelect.disabled = !isBtech;
+      branchSelect.required = isBtech;
+      if (!isBtech) {
+        branchSelect.value = '';
+      }
+    }
+
+    courseSelect.addEventListener('change', syncBranchField);
+    syncBranchField();
+
+    if (employmentStatus && companyField && companyInput && companyLabel && jobTitleField && jobTitleInput && jobTitleLabel && employmentHelp) {
+      function syncEmploymentFields() {
+        const status = employmentStatus.value;
+        const needsCompany = status === 'employed' || status === 'interning';
+        const needsTitleOnly = status === 'freelancer' || status === 'entrepreneur';
+        const shouldShowFields = Boolean(status);
+
+        companyField.classList.toggle('d-none', !shouldShowFields);
+        jobTitleField.classList.toggle('d-none', !shouldShowFields);
+
+        companyInput.required = needsCompany;
+        jobTitleInput.required = needsCompany || needsTitleOnly;
+
+        if (status === 'higher_studies') {
+          companyLabel.textContent = 'Institution / University';
+          jobTitleLabel.textContent = 'Program / Focus';
+          employmentHelp.textContent = 'Add your university or institution if you are studying further. These fields are optional.';
+        } else if (status === 'freelancer') {
+          companyLabel.textContent = 'Studio / Practice / Client Brand';
+          jobTitleLabel.textContent = 'Primary Service / Role';
+          employmentHelp.textContent = 'Add the title you use professionally. Organization name is optional.';
+        } else if (status === 'entrepreneur') {
+          companyLabel.textContent = 'Startup / Venture Name';
+          jobTitleLabel.textContent = 'Founder Role / Title';
+          employmentHelp.textContent = 'Add the role you use for your venture. Venture name is optional.';
+        } else if (status === 'seeking' || status === 'career_break' || status === 'not_working') {
+          companyLabel.textContent = 'Recent Company / Organization';
+          jobTitleLabel.textContent = 'Preferred Role';
+          employmentHelp.textContent = 'These fields are optional for now. You can leave them blank or share your last role.';
+        } else {
+          companyLabel.textContent = 'Company / Organization';
+          jobTitleLabel.textContent = 'Current Role / Title';
+          employmentHelp.textContent = needsCompany
+            ? 'Company and role are required for this work status.'
+            : 'Add extra details if they help other members understand your current path.';
+        }
+      }
+
+      employmentStatus.addEventListener('change', syncEmploymentFields);
+      syncEmploymentFields();
+    }
+  });
+</script>
+{% endblock %}

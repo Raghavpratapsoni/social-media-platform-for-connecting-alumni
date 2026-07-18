@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Register College - Alumni Network Platform{% endblock %}
+
+{% block content %}
+<div class="page-hero mb-4">
+  <div class="row g-4 align-items-end">
+    <div class="col-lg-8">
+      <p class="eyebrow">College Registration</p>
+      <h1 class="section-title mb-2">Register the institution</h1>
+      <p class="section-copy mb-0">
+        College registrations are reviewed by an administrator before students and alumni can select the institution.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="card card-shadow">
+      <div class="card-body p-4 p-lg-5">
+        <form method="post" action="{{ url_for('register_college') }}">
+          <div class="form-section">
+            <p class="eyebrow">College Details</p>
+            <p class="form-note mb-4">
+              Use an official college contact email and institutional email domain so the administrator can verify the request and restrict student registration appropriately.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-12">
+                <label class="form-label">College Name *</label>
+                <input name="name" class="form-control" type="text" placeholder="IIT Bombay" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Contact Person *</label>
+                <input name="contact_person" class="form-control" type="text" placeholder="Registrar Office" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Contact Phone *</label>
+                <input
+                  name="phone_no"
+                  class="form-control"
+                  type="tel"
+                  inputmode="numeric"
+                  pattern="[0-9]{10}"
+                  maxlength="10"
+                  placeholder="9876543210"
+                  required
+                >
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Official Contact Email *</label>
+                <input name="contact_email" class="form-control" type="email" placeholder="admin@college.edu" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Official Email Domain *</label>
+                <input name="email_domain" class="form-control" type="text" placeholder="college.edu" required>
+                <small class="form-note d-block mt-2">Students will only be allowed if their email matches this domain.</small>
+              </div>
+              <div class="col-md-12">
+                <label class="form-label">College Website *</label>
+                <input
+                  name="website_url"
+                  class="form-control"
+                  type="url"
+                  placeholder="https://www.iitb.ac.in"
+                  required
+                >
+                <small class="form-note d-block mt-2">Use the full official website link starting with http:// or https://.</small>
+              </div>
+              <div class="col-md-12">
+                <label class="form-label">About the College</label>
+                <textarea name="about" class="form-control" rows="4" placeholder="Share a short summary about the institution, strengths, campus focus, or community."></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Principal / Director</label>
+                <input name="principal_name" class="form-control" type="text" placeholder="Dr. A. Sharma">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Head of Department</label>
+                <input name="head_of_department" class="form-control" type="text" placeholder="Prof. R. Verma">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <p class="eyebrow">College Account Access</p>
+            <p class="form-note mb-4">
+              This password will be used for official college sign-in after the registration request is approved.
+            </p>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Password *</label>
+                <input name="password" class="form-control" type="password" minlength="8" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Confirm Password *</label>
+                <input name="confirm_password" class="form-control" type="password" minlength="8" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Register College</button>
+          </div>
+        </form>
+
+        <div class="soft-divider"></div>
+        <div class="pt-4 text-center">
+          <p class="mb-2"><small>Returning to member registration? <a href="{{ url_for('role_select', next='register') }}">Choose student or alumni</a></small></p>
+          <p class="mb-0"><small><a href="{{ url_for('login') }}">Already have a user account? Sign in here</a></small></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

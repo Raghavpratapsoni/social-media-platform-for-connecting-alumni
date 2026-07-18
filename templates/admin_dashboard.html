@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Alumni Network Platform{% endblock %}
+
+{% block content %}
+<div class="page-hero mb-4">
+  <p class="eyebrow">Admin Overview</p>
+  <h1 class="section-title mb-2">Admin dashboard</h1>
+  <p class="section-copy mb-0">
+    Track approvals, members, posts, notifications, and the new jobs and mentorship activity from one place.
+  </p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="card card-shadow h-100"><div class="card-body"><div class="text-muted small">Users</div><div class="fs-3 fw-semibold">{{ stats.users }}</div><div class="small text-muted">{{ stats.students }} students / {{ stats.alumni }} alumni</div></div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card card-shadow h-100"><div class="card-body"><div class="text-muted small">College Queue</div><div class="fs-3 fw-semibold">{{ stats.pending_colleges }}</div><div class="small text-muted">{{ stats.approved_colleges }} approved / {{ stats.rejected_colleges }} rejected</div></div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card card-shadow h-100"><div class="card-body"><div class="text-muted small">Content</div><div class="fs-3 fw-semibold">{{ stats.posts }}</div><div class="small text-muted">{{ stats.events }} events live</div></div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card card-shadow h-100"><div class="card-body"><div class="text-muted small">Opportunities</div><div class="fs-3 fw-semibold">{{ stats.open_opportunities }}</div><div class="small text-muted">{{ stats.jobs }} jobs / {{ stats.mentorships }} mentorships</div></div></div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="card card-shadow h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Admin shortcuts</h5>
+        <div class="list-group list-group-flush">
+          <a class="list-group-item" href="{{ url_for('admin_colleges') }}">Review college queue</a>
+          <a class="list-group-item" href="{{ url_for('public_college_approval_queue') }}">Open protected approval page</a>
+          <a class="list-group-item" href="{{ url_for('list_opportunities') }}">Browse opportunities</a>
+          <a class="list-group-item" href="{{ url_for('new_opportunity') }}">Create job or mentorship post</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card card-shadow h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Engagement</h5>
+        <div class="mb-2">Opportunity interests: <strong>{{ stats.interests }}</strong></div>
+        <div class="mb-2">Email notifications logged: <strong>{{ stats.emails }}</strong></div>
+        <div class="text-muted small">
+          SMTP-backed emails send immediately when configured. Without SMTP, messages are saved to the local outbox log.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card card-shadow h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Current focus</h5>
+        <div class="mb-2">Pending college approvals should be reviewed first.</div>
+        <div class="mb-2">Jobs and mentorship posts can be promoted from the opportunities board.</div>
+        <div class="text-muted small">Recent activity tables below help you spot what needs action next.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card card-shadow h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Recent colleges</h5>
+        {% if recent_colleges %}
+          <div class="list-group list-group-flush">
+            {% for college in recent_colleges %}
+              <div class="list-group-item px-0">
+                <div class="fw-semibold">{{ college.name }}</div>
+                <div class="text-muted small">{{ college.contact_email }}</div>
+                {% if college.website_url %}
+                  <div class="small"><a href="{{ college.website_url }}" target="_blank" rel="noopener noreferrer">College website</a></div>
+                {% endif %}
+                <div class="small">Status: {{ college.status }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No college activity yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card card-shadow h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Recent opportunities</h5>
+        {% if recent_opportunities %}
+          <div class="list-group list-group-flush">
+            {% for opportunity in recent_opportunities %}
+              <div class="list-group-item px-0">
+                <div class="fw-semibold">{{ opportunity.title }}</div>
+                <div class="text-muted small">{{ opportunity.opportunity_type|title }}{% if opportunity.company %} at {{ opportunity.company }}{% endif %}</div>
+                <div class="small">Status: {{ opportunity.status }} | Interests: {{ opportunity.interests|length }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No opportunities posted yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card card-shadow h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Recent email notifications</h5>
+        {% if recent_emails %}
+          <div class="list-group list-group-flush">
+            {% for email in recent_emails %}
+              <div class="list-group-item px-0">
+                <div class="fw-semibold">{{ email.subject }}</div>
+                <div class="text-muted small">To {{ email.to_email }}</div>
+                <div class="small">Status: {{ email.status }}{% if email.error_message %} | {{ email.error_message }}{% endif %}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No email notifications logged yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

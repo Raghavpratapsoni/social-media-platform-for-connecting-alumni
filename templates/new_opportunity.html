@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Publish Opportunity - Alumni Network Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="page-hero mb-4">
+      <div class="row g-4 align-items-end">
+        <div class="col-lg-8">
+          <p class="eyebrow">Jobs and Mentorship</p>
+          <h1 class="section-title mb-2">
+            {% if is_college_account(user) %}
+              Publish a campus opportunity
+            {% else %}
+              Publish an opportunity
+            {% endif %}
+          </h1>
+          <p class="section-copy mb-0">
+            {% if is_college_account(user) %}
+              Publish internships, training programs, placement drives, or mentorship offers from your college team.
+            {% else %}
+              Publish a job, internship, or mentorship offer so students and alumni can discover it from the opportunity board.
+            {% endif %}
+          </p>
+        </div>
+        <div class="col-lg-4">
+          <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+            <span class="hero-chip">{{ 'College Account' if is_college_account(user) else 'Alumni / Admin' }}</span>
+            <span class="hero-chip">{{ user.college or user.name }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-shadow">
+      <div class="card-body p-4 p-lg-5">
+        <form method="post" action="{{ url_for('new_opportunity') }}" class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label">Title *</label>
+            <input type="text" name="title" class="form-control" placeholder="Backend Engineer, Campus Internship Drive, Career Mentorship Series" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Type *</label>
+            <select name="opportunity_type" class="form-select" required>
+              {% for item in opportunity_types %}
+                <option value="{{ item }}">{{ item|title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description *</label>
+            <textarea name="description" class="form-control" rows="5" placeholder="Explain who this is for, what they will do, eligibility, and how to apply." required></textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">{% if is_college_account(user) %}College / Department / Office{% else %}Company / Organization{% endif %}</label>
+            <input type="text" name="company" class="form-control" value="{{ default_company_name or '' }}" placeholder="{% if is_college_account(user) %}Training and Placement Cell{% else %}Google, Startup, NGO{% endif %}">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Location</label>
+            <input type="text" name="location" class="form-control" placeholder="Bengaluru, India or Online">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Work mode</label>
+            <select name="work_mode" class="form-select">
+              <option value="">Select</option>
+              {% for item in work_mode_options %}
+                <option value="{{ item }}">{{ item }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Contact email</label>
+            <input type="email" name="contact_email" class="form-control" value="{{ default_contact_email or '' }}">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Expiry</label>
+            <input type="datetime-local" name="expires_at" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Key skills</label>
+            <input type="text" name="skills" class="form-control" placeholder="Python, networking, mentoring, resume review">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Application link</label>
+            <input type="url" name="application_link" class="form-control" placeholder="https://...">
+          </div>
+          <div class="col-12">
+            <div class="rounded-4 border p-3 bg-light-subtle">
+              <div class="fw-semibold mb-1">Publication Guidelines</div>
+              <div class="small text-muted">Include eligibility, deadline, location, selection process, and response expectations so members can evaluate the opportunity clearly.</div>
+            </div>
+          </div>
+          <div class="col-12 d-flex gap-2 flex-wrap">
+            <button type="submit" class="btn btn-primary">Publish</button>
+            <a href="{{ url_for('list_opportunities') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

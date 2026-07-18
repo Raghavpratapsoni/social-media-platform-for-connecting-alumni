@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card card-shadow mb-4">
+      <div class="card-body p-4">
+        <p class="eyebrow mb-2">{% if is_college_account(user) %}College Workspace{% else %}Member Dashboard{% endif %}</p>
+        <h1 class="section-title mb-2">Welcome back, {{ user.name }}</h1>
+        <p class="text-muted mb-0">
+          {% if is_college_account(user) %}
+            Manage your campus profile, share updates, host events, and stay available for messages from students and alumni.
+          {% else %}
+            Review recent activity, browse college updates, and jump back into posts, events, and messages.
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="card card-shadow mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Recent posts</h5>
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('new_post') }}">Create post</a>
+        </div>
+        {% if recent_posts %}
+          {% for p in recent_posts %}
+            <div class="mb-3 border-bottom pb-3">
+              <div class="fw-semibold">{{ p.user.name }}</div>
+              <div class="text-muted small mb-2">{{ p.created_at.strftime('%b %d %Y %H:%M') }}</div>
+              <div>{{ p.content[:200] }}{% if p.content|length > 200 %}...{% endif %}</div>
+              <a class="btn btn-link btn-sm px-0 mt-2" href="{{ url_for('post_detail', post_id=p.id) }}">Read post</a>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">No posts yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card card-shadow mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0">Open opportunities</h5>
+          <a class="btn btn-outline-primary btn-sm" href="{{ url_for('list_opportunities') }}">Browse all</a>
+        </div>
+        {% if recent_opportunities %}
+          {% for opportunity in recent_opportunities %}
+            <div class="mb-3 border-bottom pb-3">
+              <div class="fw-semibold">{{ opportunity.title }}</div>
+              <div class="text-muted small mb-1">{{ opportunity.opportunity_type|title }}</div>
+              <div class="text-muted small">
+                {% if opportunity.company %}{{ opportunity.company }} | {% endif %}{{ opportunity.location or 'Flexible' }}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted mb-0">No opportunities yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card card-shadow">
+      <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="mb-1">College directory</h5>
+            <p class="text-muted small mb-0">See approved campuses, their overview, and key academic contacts.</p>
+          </div>
+          <span class="badge bg-primary">{{ college_profiles|length }}</span>
+        </div>
+        {% if college_profiles %}
+          <div class="row g-3">
+            {% for item in college_profiles %}
+              <div class="col-md-6">
+                <div class="border rounded-4 p-3 h-100">
+                  <div class="d-flex align-items-start gap-3 mb-3">
+                    <img src="{{ url_for('uploaded_file', filename=item.college.profile_pic or 'default.png') }}" width="56" height="56" class="rounded-4" alt="{{ item.college.name }}">
+                    <div>
+                      <div class="fw-semibold">{{ item.college.name }}</div>
+                      <div class="text-muted small">{{ item.college.contact_person or 'Office contact not added' }}</div>
+                    </div>
+                  </div>
+                  <p class="text-muted small">{{ item.college.about or 'No college overview added yet.' }}</p>
+                  <div class="small mb-1"><strong>Principal:</strong> {{ item.college.principal_name or 'Not added' }}</div>
+                  <div class="small mb-1"><strong>Head of Department:</strong> {{ item.college.head_of_department or 'Not added' }}</div>
+                  <div class="small mb-3"><strong>Website:</strong> {{ item.college.website_url or 'Not added' }}</div>
+                  <div class="d-flex flex-wrap gap-2">
+                    {% if item.profile_user %}
+                      <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('profile', user_id=item.profile_user.id) }}">Profile</a>
+                      {% if user.id != item.profile_user.id %}
+                        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('chat', receiver_id=item.profile_user.id) }}">Message</a>
+                      {% endif %}
+                    {% endif %}
+                    {% if item.college.website_url %}
+                      <a class="btn btn-outline-primary btn-sm" href="{{ item.college.website_url }}" target="_blank" rel="noopener noreferrer">Website</a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted mb-0">No approved colleges are available yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-shadow mb-4">
+      <div class="card-body p-4 text-center">
+        <img src="{{ url_for('uploaded_file', filename=user.profile_pic) }}" class="rounded-4 mb-3" width="92" height="92" alt="{{ user.name }}">
+        <h5 class="mb-1">{{ user.name }}</h5>
+        <p class="text-muted small mb-2">{{ user.college }}</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+          <span class="hero-chip">Posts: {{ user_post_count }}</span>
+          <span class="hero-chip">Events: {{ user_event_count }}</span>
+          <span class="hero-chip">Messages: {{ new_messages }}</span>
+        </div>
+        {% if can_use_connections(user) %}
+          <p class="text-muted small mb-3">Connections: {{ connections_count }}</p>
+        {% endif %}
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('profile') }}">View profile</a>
+      </div>
+    </div>
+
+    {% if college_record %}
+      <div class="card card-shadow mb-4">
+        <div class="card-body p-4">
+          <h6 class="mb-3">{% if is_college_account(user) %}College details{% else %}Your college{% endif %}</h6>
+          <div class="small mb-2"><strong>Contact:</strong> {{ college_record.contact_person or 'Not added' }}</div>
+          <div class="small mb-2"><strong>Principal:</strong> {{ college_record.principal_name or 'Not added' }}</div>
+          <div class="small mb-2"><strong>Head of Department:</strong> {{ college_record.head_of_department or 'Not added' }}</div>
+          <div class="small mb-3"><strong>About:</strong> {{ college_record.about or 'No college overview yet.' }}</div>
+          {% if college_website %}
+            <a class="btn btn-outline-primary btn-sm" href="{{ college_website }}" target="_blank" rel="noopener noreferrer">Visit official website</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="card card-shadow">
+      <div class="card-body p-4">
+        <h6 class="mb-3">Quick links</h6>
+        <div class="list-group list-group-flush">
+          <a class="list-group-item" href="{{ url_for('feed') }}">Community Feed</a>
+          <a class="list-group-item" href="{{ url_for('new_post') }}">Create Update</a>
+          <a class="list-group-item" href="{{ url_for('events') }}">Events</a>
+          <a class="list-group-item" href="{{ url_for('new_event') }}">Schedule Event</a>
+          <a class="list-group-item" href="{{ url_for('list_opportunities') }}">Opportunities <span class="badge bg-primary ms-2">{{ open_opportunities_count }}</span></a>
+          <a class="list-group-item" href="{{ url_for('list_users') }}">Member Directory</a>
+          <a class="list-group-item" href="{{ url_for('chat_list') }}">Messages {% if new_messages and new_messages > 0 %}<span class="badge bg-danger ms-2">{{ new_messages }}</span>{% endif %}</a>
+          {% if can_use_connections(user) %}
+            <a class="list-group-item" href="{{ url_for('requests_page') }}">Requests {% if new_requests and new_requests > 0 %}<span class="badge bg-danger ms-2">{{ new_requests }}</span>{% endif %}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

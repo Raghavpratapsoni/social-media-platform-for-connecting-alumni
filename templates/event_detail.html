@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <div class="card card-shadow p-3">
+      <h4>{{ event.title }}</h4>
+      <p class="text-muted">{{ event.date.strftime('%b %d %Y %H:%M') }} | {{ event.location or 'Online' }}</p>
+      <p class="text-muted small">Hosted by {{ event.author.name }}</p>
+      {% if event.image %}
+        <img src="{{ url_for('uploaded_file', filename=event.image) }}" class="img-fluid rounded-3 mb-3" alt="{{ event.title }}">
+      {% endif %}
+      <p>{{ event.description }}</p>
+
+      <hr>
+      <h6>Discussion</h6>
+      <form method="post" action="{{ url_for('add_comment', event_id=event.id) }}">
+        <div class="mb-3">
+          <textarea name="content" class="form-control" placeholder="Add a professional comment or question" required></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm">Submit Comment</button>
+      </form>
+
+      <div class="mt-3">
+        {% for c in comments %}
+          <div class="mb-2">
+            <strong>{{ c.author.name }}</strong> <small class="text-muted">{{ c.created_at.strftime('%b %d') }}</small>
+            <p>{{ c.content }}</p>
+          </div>
+        {% else %}
+          <p class="text-muted">No discussion has been added yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card card-shadow p-3">
+      <h6>Registered Attendees</h6>
+      {% for a in attendees %}
+        <div class="mb-1">{{ a.user.name }}</div>
+      {% else %}
+        <p class="text-muted">No attendees have registered yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

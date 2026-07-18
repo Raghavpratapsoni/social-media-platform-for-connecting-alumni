@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+
+{% block content %}
+<div class="page-hero mb-4">
+  <div class="row g-4 align-items-end">
+    <div class="col-lg-8">
+      <p class="eyebrow">Profile Settings</p>
+      <h1 class="section-title mb-2">
+        {% if user.user_type == 'college' %}
+          Refine how the college appears
+        {% else %}
+          Refine how your profile appears
+        {% endif %}
+      </h1>
+      <p class="section-copy mb-0">
+        {% if user.user_type == 'college' %}
+          Keep the college overview, leadership details, and campus contact information current for members across the network.
+        {% else %}
+          Keep your academic, contact, and professional details current so the network presents a polished version of your profile.
+        {% endif %}
+      </p>
+    </div>
+    <div class="col-lg-4">
+      <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+        <span class="hero-chip">{{ user.college or 'College not set' }}</span>
+        <span class="hero-chip {% if user.user_type == 'alumni' %}role-alumni{% elif user.user_type == 'student' %}role-student{% endif %}">
+          {{ user.user_type or 'Member' }}
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row justify-content-center">
+  <div class="col-lg-10 col-xl-9">
+    <div class="card card-shadow">
+      <div class="card-body p-4 p-lg-5">
+        <div class="profile-editor-intro mb-4">
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <img
+              src="{{ url_for('uploaded_file', filename=user.profile_pic) }}"
+              alt="{{ user.name }}"
+              class="profile-avatar profile-avatar-preview"
+            >
+            <div>
+              <p class="eyebrow mb-2">Live Preview</p>
+              <h2 class="h4 mb-1">{{ user.name }}</h2>
+              <p class="section-copy mb-0">
+                {% if user.user_type == 'college' %}
+                  Review the public-facing details for the official college profile before you save changes.
+                {% else %}
+                  Review the details as other members will see them in your profile, dashboard cards, and messages.
+                {% endif %}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('update_profile') }}">
+          {% if user.user_type == 'college' %}
+            <div class="form-section">
+              <p class="eyebrow">College Identity</p>
+              <p class="form-note mb-4">
+                These details power the college profile, dashboard directory, and the official campus account.
+              </p>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">College Name</label>
+                  <input class="form-control" value="{{ college_record.name if college_record else user.name }}" readonly>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Registered Email</label>
+                  <input class="form-control" value="{{ user.email }}" type="email" readonly>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Primary Contact</label>
+                  <input name="contact_person" class="form-control" value="{{ college_record.contact_person if college_record else '' }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Phone Number</label>
+                  <input
+                    name="phone_no"
+                    class="form-control"
+                    value="{{ editable_phone_no }}"
+                    type="tel"
+                    inputmode="numeric"
+                    autocomplete="tel"
+                    placeholder="9876543210"
+                    required
+                  >
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Principal / Director</label>
+                  <input name="principal_name" class="form-control" value="{{ college_record.principal_name if college_record else '' }}">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Head of Department</label>
+                  <input name="head_of_department" class="form-control" value="{{ college_record.head_of_department if college_record else '' }}">
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">Official Website</label>
+                  <input name="website_url" class="form-control" type="url" value="{{ college_record.website_url if college_record else college_website }}" required>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">About the College</label>
+                  <textarea name="about" class="form-control" rows="5">{{ college_record.about if college_record else user.bio }}</textarea>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">Profile picture</label>
+                  <input name="profile_pic" type="file" class="form-control">
+                  <small class="form-note d-block mt-2">PNG, JPG, JPEG, and GIF files are supported.</small>
+                </div>
+                <div class="col-md-12">
+                  <div class="detail-item media-preview-card">
+                    <div class="detail-label">Current Profile Picture</div>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                      <img
+                        src="{{ url_for('uploaded_file', filename=user.profile_pic) }}"
+                        alt="{{ user.name }}"
+                        class="profile-avatar profile-avatar-preview"
+                      >
+                      <div class="info-copy">
+                        This image appears on the college profile, dashboard directory, and message list.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% else %}
+            <div class="form-section">
+              <p class="eyebrow">Core Identity</p>
+              <p class="form-note mb-4">
+                These are the details members notice first when they visit your profile.
+              </p>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Name</label>
+                  <input name="name" class="form-control" value="{{ user.name }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Registered Email</label>
+                  <input class="form-control" value="{{ user.email }}" type="email" readonly>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">College</label>
+                  <select name="college" class="form-select" required>
+                    <option value="">Select a registered college</option>
+                    {% for college in registered_colleges %}
+                      <option value="{{ college.name }}" {% if user.college == college.name %}selected{% endif %}>{{ college.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Phone Number</label>
+                  <input
+                    name="phone_no"
+                    class="form-control"
+                    value="{{ editable_phone_no }}"
+                    type="tel"
+                    inputmode="numeric"
+                    autocomplete="tel"
+                    placeholder="9876543210"
+                  >
+                  <small class="form-note d-block mt-2">Use a 10-digit mobile number. If you paste `+91`, the saved value will still be normalized correctly.</small>
+                </div>
+                <div class="col-md-6 col-xl-4">
+                  <label class="form-label">Date of Birth</label>
+                  <input name="date_of_birth" class="form-control" type="date" value="{{ user.date_of_birth }}">
+                </div>
+                <div class="col-md-6 col-xl-4">
+                  <label class="form-label">{% if user.user_type == 'student' %}Expected Graduation Year{% else %}Passout Year{% endif %}</label>
+                  <input name="grad_year" class="form-control" value="{{ user.grad_year }}">
+                </div>
+                {% if college_website %}
+                  <div class="col-md-12">
+                    <div class="detail-item">
+                      <div class="detail-label">Official College Website</div>
+                      <div class="detail-value">
+                        <a href="{{ college_website }}" target="_blank" rel="noopener noreferrer">{{ college_website }}</a>
+                      </div>
+                    </div>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="form-section">
+              <p class="eyebrow">Academic Details</p>
+              <p class="form-note mb-4">
+                Keep your program and batch information precise so peers can recognize the right context.
+              </p>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">{% if user.user_type == 'student' %}Course{% else %}Course / Degree{% endif %}</label>
+                  <select name="course" id="courseSelect" class="form-select">
+                    <option value="">Select course</option>
+                    {% for course in course_options %}
+                      <option value="{{ course }}" {% if selected_course == course %}selected{% endif %}>{{ course }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6 {% if selected_course != 'B.Tech' %}d-none{% endif %}" id="branchField">
+                  <label class="form-label">Branch</label>
+                  <select
+                    name="course_branch"
+                    id="branchSelect"
+                    class="form-select"
+                    {% if selected_course != 'B.Tech' %}disabled{% endif %}
+                  >
+                    <option value="">Select branch</option>
+                    {% for branch in btech_branch_options %}
+                      <option value="{{ branch }}" {% if selected_branch == branch %}selected{% endif %}>{{ branch }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Batch</label>
+                  <input
+                    name="batch"
+                    class="form-control"
+                    value="{{ user.batch }}"
+                    pattern="[0-9]{4}-[0-9]{4}"
+                    placeholder="2022-2026"
+                  >
+                </div>
+                {% if user.user_type == 'student' %}
+                  <div class="col-md-6">
+                    <label class="form-label">College Roll Number</label>
+                    <input
+                      name="college_roll_no"
+                      class="form-control"
+                      value="{{ user.college_roll_no }}"
+                      inputmode="numeric"
+                    >
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">University Roll Number</label>
+                    <input
+                      name="university_roll_no"
+                      class="form-control"
+                      value="{{ user.university_roll_no }}"
+                      inputmode="numeric"
+                    >
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if user.user_type == 'alumni' %}
+              <div class="form-section">
+                <p class="eyebrow">Professional Details</p>
+                <p class="form-note mb-4">
+                  Keep your current work path updated, even if you are between roles, freelancing, or studying further.
+                </p>
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label class="form-label">Current Work Status</label>
+                    <select name="employment_status" id="employmentStatusProfile" class="form-select">
+                      <option value="">Select status</option>
+                      {% for value, label in employment_status_options %}
+                        <option value="{{ value }}" {% if user.employment_status == value %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="col-md-4" id="companyFieldProfile">
+                    <label class="form-label" id="companyLabelProfile">Company / Organization</label>
+                    <input name="current_company" id="companyInputProfile" class="form-control" value="{{ user.current_company }}" placeholder="Google, Startup, Placement Cell">
+                  </div>
+                  <div class="col-md-4" id="jobTitleFieldProfile">
+                    <label class="form-label" id="jobTitleLabelProfile">Current Role / Title</label>
+                    <input name="job_title" id="jobTitleInputProfile" class="form-control" value="{{ user.job_title }}" placeholder="Software Engineer, Founder, Research Scholar">
+                  </div>
+                  <div class="col-md-12">
+                    <small class="form-note d-block" id="employmentHelpProfile">
+                      Choose the option that best reflects where you are now.
+                    </small>
+                  </div>
+                </div>
+              </div>
+            {% endif %}
+
+            <div class="form-section">
+              <p class="eyebrow">About You</p>
+              <p class="form-note mb-4">
+                Skills, bio, and profile photo help your page feel complete and easier to trust.
+              </p>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Skills</label>
+                  <input name="skills" class="form-control" value="{{ user.skills }}">
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">Bio</label>
+                  <textarea name="bio" class="form-control">{{ user.bio }}</textarea>
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">Profile picture</label>
+                  <input name="profile_pic" type="file" class="form-control">
+                  <small class="form-note d-block mt-2">PNG, JPG, JPEG, and GIF files are supported.</small>
+                </div>
+                <div class="col-md-12">
+                  <div class="detail-item media-preview-card">
+                    <div class="detail-label">Current Profile Picture</div>
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+                      <img
+                        src="{{ url_for('uploaded_file', filename=user.profile_pic) }}"
+                        alt="{{ user.name }}"
+                        class="profile-avatar profile-avatar-preview"
+                      >
+                      <div class="info-copy">
+                        This is the image other members currently see on your profile, dashboard, and chat list.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="profile-form-actions mt-4">
+            <button class="btn btn-primary">Save changes</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('profile') }}">Back to profile</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if user.user_type != 'college' %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const courseSelect = document.getElementById('courseSelect');
+    const branchField = document.getElementById('branchField');
+    const branchSelect = document.getElementById('branchSelect');
+    const employmentStatus = document.getElementById('employmentStatusProfile');
+    const companyField = document.getElementById('companyFieldProfile');
+    const companyInput = document.getElementById('companyInputProfile');
+    const companyLabel = document.getElementById('companyLabelProfile');
+    const jobTitleField = document.getElementById('jobTitleFieldProfile');
+    const jobTitleInput = document.getElementById('jobTitleInputProfile');
+    const jobTitleLabel = document.getElementById('jobTitleLabelProfile');
+    const employmentHelp = document.getElementById('employmentHelpProfile');
+
+    if (courseSelect && branchField && branchSelect) {
+      function syncBranchField() {
+        const isBtech = courseSelect.value === 'B.Tech';
+        branchField.classList.toggle('d-none', !isBtech);
+        branchSelect.disabled = !isBtech;
+        branchSelect.required = isBtech;
+        if (!isBtech) {
+          branchSelect.value = '';
+        }
+      }
+
+      courseSelect.addEventListener('change', syncBranchField);
+      syncBranchField();
+    }
+
+    if (employmentStatus && companyField && companyInput && companyLabel && jobTitleField && jobTitleInput && jobTitleLabel && employmentHelp) {
+      function syncEmploymentFields() {
+        const status = employmentStatus.value;
+        const needsCompany = status === 'employed' || status === 'interning';
+        const needsTitleOnly = status === 'freelancer' || status === 'entrepreneur';
+        const shouldShowFields = Boolean(status);
+
+        companyField.classList.toggle('d-none', !shouldShowFields);
+        jobTitleField.classList.toggle('d-none', !shouldShowFields);
+
+        companyInput.required = needsCompany;
+        jobTitleInput.required = needsCompany || needsTitleOnly;
+
+        if (status === 'higher_studies') {
+          companyLabel.textContent = 'Institution / University';
+          jobTitleLabel.textContent = 'Program / Focus';
+          employmentHelp.textContent = 'Add your university or institution if you are studying further. These fields are optional.';
+        } else if (status === 'freelancer') {
+          companyLabel.textContent = 'Studio / Practice / Client Brand';
+          jobTitleLabel.textContent = 'Primary Service / Role';
+          employmentHelp.textContent = 'Add the title you use professionally. Organization name is optional.';
+        } else if (status === 'entrepreneur') {
+          companyLabel.textContent = 'Startup / Venture Name';
+          jobTitleLabel.textContent = 'Founder Role / Title';
+          employmentHelp.textContent = 'Add the role you use for your venture. Venture name is optional.';
+        } else if (status === 'seeking' || status === 'career_break' || status === 'not_working') {
+          companyLabel.textContent = 'Recent Company / Organization';
+          jobTitleLabel.textContent = 'Preferred Role';
+          employmentHelp.textContent = 'These fields are optional for now. Leave them blank or share your recent experience.';
+        } else {
+          companyLabel.textContent = 'Company / Organization';
+          jobTitleLabel.textContent = 'Current Role / Title';
+          employmentHelp.textContent = needsCompany
+            ? 'Company and role are required for this work status.'
+            : 'Add extra details if they help other members understand your current path.';
+        }
+      }
+
+      employmentStatus.addEventListener('change', syncEmploymentFields);
+      syncEmploymentFields();
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

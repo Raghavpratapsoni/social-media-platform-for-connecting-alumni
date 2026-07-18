@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% block title %}Member Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+  .portal-hero {
+    background:
+      radial-gradient(circle at top right, rgba(201, 147, 95, 0.14), transparent 32%),
+      linear-gradient(135deg, rgba(245, 251, 255, 0.98) 0%, rgba(238, 245, 255, 0.96) 52%, rgba(255, 249, 239, 0.98) 100%);
+    border: 1px solid rgba(31, 92, 102, 0.12);
+    border-radius: 28px;
+    padding: 1.75rem;
+    box-shadow: 0 18px 40px rgba(24, 37, 49, 0.06);
+  }
+  .portal-stat {
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(31, 92, 102, 0.1);
+    padding: 1rem;
+    height: 100%;
+  }
+  .member-card {
+    border: 1px solid rgba(31, 92, 102, 0.1);
+    border-radius: 20px;
+    padding: 1.1rem;
+    background: rgba(255, 255, 255, 0.94);
+    height: 100%;
+  }
+  .member-meta {
+    font-size: 0.9rem;
+    color: #5f6b7a;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .portal-search-card {
+    border-radius: 24px;
+    border: 1px solid rgba(31, 92, 102, 0.12);
+    background: rgba(255, 255, 255, 0.88);
+    padding: 1rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  .portal-search-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) repeat(2, minmax(160px, 1fr));
+    gap: 0.75rem;
+  }
+  .portal-search-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+  }
+  .portal-search-note {
+    margin-top: 0.75rem;
+    color: #65707c;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .portal-result-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(31, 92, 102, 0.1);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.82);
+  }
+  .portal-result-copy {
+    color: #51606d;
+    font-size: 0.92rem;
+  }
+  .portal-empty {
+    padding: 1.15rem 1.2rem;
+    border: 1px dashed rgba(31, 92, 102, 0.18);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.78);
+    color: #5f6b7a;
+  }
+  @media (max-width: 991.98px) {
+    .portal-search-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="portal-hero mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-lg-7">
+      <p class="text-uppercase small text-muted mb-2">Member Portal</p>
+      <h3 class="mb-2">Search students and alumni across the whole portal</h3>
+      <p class="text-muted mb-0">
+        Start with <strong>{{ current_college }}</strong>, then search by name, phone, course, batch, year, skills, company, role, status, or college across the network.
+      </p>
+    </div>
+    <div class="col-lg-5">
+      <form method="get" action="{{ url_for('list_users') }}" class="portal-search-card">
+        <div class="portal-search-row">
+          <input
+            type="text"
+            name="q"
+            class="form-control"
+            value="{{ search_query }}"
+            placeholder="Search anything in the portal"
+          >
+          <select name="role" class="form-select">
+            <option value="all" {% if role_filter == 'all' %}selected{% endif %}>All roles</option>
+            <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Students only</option>
+            <option value="alumni" {% if role_filter == 'alumni' %}selected{% endif %}>Alumni only</option>
+          </select>
+          <select name="scope" class="form-select">
+            <option value="all" {% if scope_filter == 'all' %}selected{% endif %}>All colleges</option>
+            <option value="same" {% if scope_filter == 'same' %}selected{% endif %}>My college</option>
+            <option value="other" {% if scope_filter == 'other' %}selected{% endif %}>Other colleges</option>
+          </select>
+        </div>
+        <div class="portal-search-actions">
+          <button class="btn btn-primary" type="submit">Search Portal</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('list_users') }}">Reset</a>
+        </div>
+        <div class="portal-search-note">
+          Search covers names, colleges, courses, batch, graduation year, skills, bio, company, role, status, phone number, and roll numbers.
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="portal-result-strip">
+  <div>
+    <div class="fw-semibold">{{ portal_result_count }} members visible</div>
+    <div class="portal-result-copy">
+      {% if search_query %}
+        Results for "{{ search_query }}"
+      {% else %}
+        Browse the full member directory or narrow it down with search and filters.
+      {% endif %}
+    </div>
+  </div>
+  <span class="badge text-bg-dark">{{ role_filter|capitalize if role_filter != 'all' else 'All roles' }}</span>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="portal-stat">
+      <div class="text-muted small">Your College</div>
+      <div class="fs-4 fw-semibold">{{ stats.same_college }}</div>
+      <div class="small text-muted">students + alumni</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="portal-stat">
+      <div class="text-muted small">Other Colleges</div>
+      <div class="fs-4 fw-semibold">{{ stats.other_colleges }}</div>
+      <div class="small text-muted">students + alumni</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="portal-stat">
+      <div class="text-muted small">Students</div>
+      <div class="fs-4 fw-semibold">{{ stats.students }}</div>
+      <div class="small text-muted">available in portal</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="portal-stat">
+      <div class="text-muted small">Alumni</div>
+      <div class="fs-4 fw-semibold">{{ stats.alumni }}</div>
+      <div class="small text-muted">available in portal</div>
+    </div>
+  </div>
+</div>
+
+{% for section in portal_sections %}
+  <div class="card card-shadow mb-4">
+    <div class="card-body">
+      <div class="section-header">
+        <div>
+          <h5 class="mb-1">{{ section.title }}</h5>
+          <p class="text-muted small mb-0">{{ section.description }}</p>
+        </div>
+        <span class="badge text-bg-{{ section.tone }}">{{ section.members|length }}</span>
+      </div>
+
+      {% if section.members %}
+        <div class="row g-3">
+          {% for member in section.members %}
+            <div class="col-md-6 col-xl-4">
+              <div class="member-card">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                  <img src="{{ url_for('uploaded_file', filename=member.user.profile_pic) }}" width="52" height="52" class="rounded-circle" alt="{{ member.user.name }}">
+                  <div>
+                    <div class="fw-semibold">{{ member.user.name }}</div>
+                    <div class="member-meta">{{ member.user.college or 'College not set' }}</div>
+                    <div class="member-meta text-uppercase">{{ member.user.user_type or 'member' }}</div>
+                  </div>
+                </div>
+
+                <div class="member-meta mb-1"><strong>Course:</strong> {{ member.user.course or 'Not added' }}</div>
+                <div class="member-meta mb-1"><strong>Batch:</strong> {{ member.user.batch or 'Not added' }}</div>
+                {% if member.user.user_type == 'student' %}
+                  <div class="member-meta mb-1"><strong>Grad Year:</strong> {{ member.user.grad_year or 'Not added' }}</div>
+                {% elif member.user.user_type == 'alumni' %}
+                  <div class="member-meta mb-1"><strong>Status:</strong> {{ employment_status_label(member.user.employment_status) or 'Not added' }}</div>
+                  <div class="member-meta mb-1"><strong>Company:</strong> {{ member.user.current_company or 'Not added' }}</div>
+                  <div class="member-meta mb-1"><strong>Role:</strong> {{ member.user.job_title or 'Not added' }}</div>
+                {% endif %}
+                <div class="member-meta mb-3"><strong>Phone:</strong> {{ member.user.phone_no or 'Not added' }}</div>
+
+                <div class="d-flex flex-wrap gap-2">
+                  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('profile', user_id=member.user.id) }}">Profile</a>
+                  <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('chat', receiver_id=member.user.id) }}">Message</a>
+                  {% if member.status == 'accepted' %}
+                    <span class="badge bg-success align-self-center">Connected</span>
+                  {% elif member.status == 'pending' %}
+                    <span class="badge bg-warning text-dark align-self-center">Pending</span>
+                  {% elif member.can_connect %}
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('connect', user_id=member.user.id) }}">Connect</a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="portal-empty">No members match this section with the current search and filters.</div>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

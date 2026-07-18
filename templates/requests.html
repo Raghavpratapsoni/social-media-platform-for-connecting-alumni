@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Connection Requests{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card card-shadow">
+      <div class="card-body">
+        <h5>Requests</h5>
+        {% if requests %}
+          {% for r in requests %}
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div>
+                <strong>{{ r.sender.name }}</strong><br>
+                <small class="text-muted">{{ r.sender.college }}</small>
+              </div>
+              <div>
+                <a href="{{ url_for('accept_request', connection_id=r.connection.id) }}" class="btn btn-success btn-sm">Accept</a>
+                <a href="{{ url_for('reject_request', connection_id=r.connection.id) }}" class="btn btn-danger btn-sm ms-2">Reject</a>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted">No requests.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

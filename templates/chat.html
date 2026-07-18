@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Chat with {{ other_user.name if other_user else '' }}{% endblock %}
+
+{% block content %}
+<div class="container py-4" id="chatContainer">
+  {% if other_user %}
+    <h4>Chat with {{ other_user.name }}</h4>
+      <div id="messages" style="max-height:60vh; overflow-y:auto; border:1px solid #ddd; padding:8px; margin-bottom:10px;">
+        {% for m in messages %}
+          <div class="message{% if m.sender_id == user.id %} text-end{% endif %}" style="margin-bottom:4px;">
+            <small class="text-muted">{{ m.timestamp.strftime('%Y-%m-%d %H:%M') }}</small><br>
+            {% if m.content %}<div>{{ m.content }}</div>{% endif %}
+            {% if m.media %}
+              {% if is_video_file(m.media) %}
+                <video controls style="max-width: 100%; max-height: 260px;">
+                  <source src="{{ url_for('uploaded_file', filename=m.media) }}" type="video/mp4">
+                </video>
+              {% elif is_pdf_file(m.media) %}
+                <div><a href="{{ url_for('uploaded_file', filename=m.media) }}" target="_blank" rel="noopener noreferrer">Open attachment</a></div>
+              {% else %}
+                <img src="{{ url_for('uploaded_file', filename=m.media) }}" style="max-width: 100%; max-height: 260px;">
+              {% endif %}
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% if not messages %}
+        <p class="text-muted">No messages yet. Say hello!</p>
+      {% endif %}
+    </div>
+    <form id="chatForm" method="post" enctype="multipart/form-data">
+      <div class="mb-2">
+        <textarea name="content" class="form-control" rows="2" placeholder="Type a message"></textarea>
+      </div>
+      <div class="mb-2">
+        <input type="file" name="media" class="form-control form-control-sm"/>
+      </div>
+      <button class="btn btn-primary btn-sm">Send</button>
+    </form>
+  {% else %}
+    <p class="text-muted">User not found.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+{% if other_user %}
+const receiverId = {{ other_user.id }};
+let lastId = {{ messages[-1].id if messages else 0 }};
+function addMessage(m) {
+  const container = document.getElementById('messages');
+  if (!container) return;
+  const div = document.createElement('div');
+  div.className = 'message' + (m.sender_id === {{ user.id }} ? ' text-end' : '');
+  div.style.marginBottom = '4px';
+  const mediaHtml = !m.media
+    ? ''
+    : m.media.toLowerCase().endsWith('.mp4')
+      ? `<div><video controls style="max-width: 100%; max-height: 260px;"><source src="/uploads/${m.media}" type="video/mp4"></video></div>`
+      : m.media.toLowerCase().endsWith('.pdf')
+        ? `<div><a href="/uploads/${m.media}" target="_blank" rel="noopener noreferrer">Open attachment</a></div>`
+      : `<div><img src="/uploads/${m.media}" style="max-width: 100%; max-height: 260px;"></div>`;
+  const contentHtml = m.content ? `<div>${m.content}</div>` : '';
+  div.innerHTML = `<small class="text-muted">${m.timestamp.substring(0,16).replace('T',' ')}<\/small>${contentHtml}${mediaHtml}`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+function pollMsgs() {
+  fetch(`/api/messages/${receiverId}?since_id=${lastId}`)
+    .then(r=>r.json()).then(j=>{
+      j.messages.forEach(m=>{
+        addMessage(m);
+        lastId = m.id;
+      });
+    });
+}
+setInterval(pollMsgs, 3000);
+document.addEventListener('DOMContentLoaded', ()=>{
+  const msgs = document.getElementById('messages');
+  if (msgs) msgs.scrollTop = msgs.scrollHeight;
+});
+{% endif %}
+</script>
+{% endblock %}

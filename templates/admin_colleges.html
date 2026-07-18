@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}{{ approval_page_title or 'Admin Colleges' }} - Alumni Network Platform{% endblock %}
+
+{% block content %}
+{% set is_public_page = approval_page_mode == 'public' %}
+<div class="page-hero mb-4">
+  <div class="row g-4 align-items-end">
+    <div class="col-lg-8">
+      <p class="eyebrow">{{ approval_page_eyebrow or 'Admin Review' }}</p>
+      <h1 class="section-title mb-2">{{ approval_page_title or 'College Verification Queue' }}</h1>
+      <p class="section-copy mb-0">
+        {{ approval_page_copy or 'Review college registrations before they become available for student and alumni registration.' }}
+      </p>
+    </div>
+    <div class="col-lg-4">
+      <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+        <span class="hero-chip">Pending: {{ pending_count }}</span>
+        <span class="hero-chip">Approved: {{ approved_count }}</span>
+        <span class="hero-chip">Rejected: {{ rejected_count }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+  <div class="text-muted small">
+    {% if is_public_page %}
+      Protected by approval access code. Lock this page when you finish reviewing.
+    {% else %}
+      Administrative sign-in access only.
+    {% endif %}
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if is_public_page %}
+      <form method="post" action="{{ url_for('lock_approval_access') }}">
+        <button type="submit" class="btn btn-outline-secondary btn-sm">Lock Approval Access</button>
+      </form>
+    {% else %}
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card card-shadow">
+  <div class="card-body p-4 p-lg-5">
+    {% if colleges %}
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>College</th>
+              <th>Contact</th>
+              <th>Status</th>
+              <th>Review</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for college in colleges %}
+              <tr>
+                <td style="min-width: 240px;">
+                  <strong>{{ college.name }}</strong>
+                  <div class="text-muted small">Created {{ college.created_at.strftime('%Y-%m-%d %H:%M') if college.created_at else 'Unknown' }}</div>
+                  <div class="text-muted small">Domain: {{ college.email_domain }}</div>
+                  <div class="text-muted small">
+                    Website:
+                    {% if college.website_url %}
+                      <a href="{{ college.website_url }}" target="_blank" rel="noopener noreferrer">{{ college.website_url }}</a>
+                    {% else %}
+                      Not added
+                    {% endif %}
+                  </div>
+                  <div class="text-muted small">Phone: {{ college.phone_no or 'Not added' }}</div>
+                </td>
+                <td style="min-width: 220px;">
+                  <div>{{ college.contact_person or 'Not added' }}</div>
+                  <div class="text-muted small">{{ college.contact_email or 'Not added' }}</div>
+                </td>
+                <td style="min-width: 220px;">
+                  {% if college.status == 'approved' %}
+                    <span class="badge bg-success">Approved</span>
+                  {% elif college.status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                  {% else %}
+                    <span class="badge bg-warning text-dark">Pending</span>
+                  {% endif %}
+                  <div class="text-muted small mt-2">
+                    Reviewed by: {{ college.reviewed_by or 'Not reviewed yet' }}
+                  </div>
+                  <div class="text-muted small">
+                    Reviewed at: {{ college.reviewed_at.strftime('%Y-%m-%d %H:%M') if college.reviewed_at else 'Not reviewed yet' }}
+                  </div>
+                  <div class="small mt-2">
+                    <strong>Review note:</strong>
+                    <div class="text-muted">{{ college.review_reason or 'No review note yet.' }}</div>
+                  </div>
+                </td>
+                <td style="min-width: 320px;">
+                  <form method="post" action="{{ url_for(review_form_endpoint, college_id=college.id) }}">
+                    <div class="mb-2">
+                      <label class="form-label small mb-1">Approval / rejection note</label>
+                      <textarea
+                        name="review_reason"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Add a short reason or verification note..."
+                      >{{ college.review_reason or '' }}</textarea>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                      {% if college.status != 'approved' %}
+                        <button
+                          type="submit"
+                          name="decision"
+                          value="approved"
+                          class="btn btn-sm btn-success"
+                        >
+                          Approve
+                        </button>
+                      {% endif %}
+                      {% if college.status != 'rejected' %}
+                        <button
+                          type="submit"
+                          name="decision"
+                          value="rejected"
+                          class="btn btn-sm btn-outline-danger"
+                        >
+                          Reject
+                        </button>
+                      {% endif %}
+                    </div>
+                    <div class="text-muted small mt-2">
+                      Rejecting without a note is blocked in the main review form.
+                    </div>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="mb-0 text-muted">No college registrations waiting for review.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

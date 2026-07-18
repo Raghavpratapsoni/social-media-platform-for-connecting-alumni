@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-4">
+    <div class="card card-shadow">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0">Chats</h6>
+        <div>
+          <a href="{{ url_for('chat_list') }}" class="btn btn-sm btn-outline-secondary">All</a>
+          {% if show_connections_filter %}
+          <a href="{{ url_for('chat_list', filter='connections') }}" class="btn btn-sm btn-outline-secondary">Connections</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="list-group list-group-flush">
+        {% for c in chats %}
+          <a href="{{ url_for('chat', receiver_id=c.user.id) }}" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+              <img src="{{ url_for('uploaded_file', filename=c.user.profile_pic) }}" width="44" height="44" class="rounded-circle me-2">
+              <div>
+                <strong>{{ c.user.name }}</strong><br>
+                <small class="text-muted">{% if c.last_message %}{{ c.last_message.content[:40] }}{% else %}No messages{% endif %}</small>
+              </div>
+            </div>
+            {% if c.unread_count and c.unread_count > 0 %}
+              <span class="badge bg-danger">{{ c.unread_count }}</span>
+            {% endif %}
+          </a>
+        {% else %}
+          <div class="p-3 text-center text-muted">No chats yet. Message someone from the directory.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <!-- The chat window will be rendered via chat.html when a receiver is selected -->
+    {% block chat_window %}
+    <div class="card card-shadow p-5 text-center">
+      <h6>Select a conversation</h6>
+      <p class="text-muted">Choose someone from the left to start chatting.</p>
+    </div>
+    {% endblock %}
+  </div>
+</div>
+{% endblock %}

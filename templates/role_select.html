@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Select Role - Alumni Network Platform{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+      <div class="card card-shadow">
+        <div class="card-body p-4">
+          <h4 class="mb-3">
+            {% if next == 'register' %}Select Registration Type{% else %}Select Sign-In Type{% endif %}
+          </h4>
+          <p class="text-muted mb-4">
+            {% if next == 'register' %}
+              Select whether you are registering as a student, alumni member, or college representative.
+            {% else %}
+              Select the account category you want to access.
+            {% endif %}
+          </p>
+
+        <form method="post" action="{{ url_for('role_select') }}">
+          <div class="mb-4">
+            <label class="form-label">
+              {% if next == 'register' %}Continue as *{% else %}Sign in as *{% endif %}
+            </label>
+            <div>
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="radio" name="user_type" id="asStudent" value="student" required>
+                <label class="form-check-label" for="asStudent">
+                  <strong>Student</strong>
+                  <br>
+                  <small class="text-muted">Currently enrolled at an approved college</small>
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="user_type" id="asAlumni" value="alumni" required>
+                <label class="form-check-label" for="asAlumni">
+                  <strong>Alumni</strong>
+                  <br>
+                  <small class="text-muted">Graduate of an approved college</small>
+                </label>
+              </div>
+              <div class="form-check">
+                <input class="form-check-input" type="radio" name="user_type" id="asCollege" value="college" required>
+                <label class="form-check-label" for="asCollege">
+                  <strong>College</strong>
+                  <br>
+                  <small class="text-muted">
+                    {% if next == 'register' %}
+                      Register the institution and create its official campus account
+                    {% else %}
+                      Access the official college account after approval
+                    {% endif %}
+                  </small>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <input type="hidden" name="next" value="{{ next }}">
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-primary">
+              {% if next == 'register' %}Continue to Registration{% else %}Continue to Sign In{% endif %}
+            </button>
+            <a href="{{ url_for('home') }}" class="btn btn-secondary">Back</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
