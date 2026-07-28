@@ -7,6 +7,7 @@ from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
 from datetime import datetime, timedelta
 from email.message import EmailMessage
+from dotenv import load_dotenv
 import hashlib
 import smtplib
 import os
@@ -18,6 +19,29 @@ import uuid
 # -----------------------------
 app = Flask(__name__, instance_relative_config=True)
 DEFAULT_DEV_SECRET = "dev-only-secret-key-change-me"
+
+
+def load_environment_file(env_path=None) -> bool:
+    """Load values from a local .env file without overwriting existing environment variables."""
+    candidates = []
+    if env_path:
+        candidates.append(env_path)
+
+    root_dir = os.path.dirname(os.path.abspath(__file__))
+    candidates.extend([
+        os.path.join(root_dir, ".env"),
+        os.path.join(os.getcwd(), ".env"),
+    ])
+
+    for candidate in candidates:
+        if candidate and os.path.exists(candidate):
+            load_dotenv(candidate, override=False)
+            return True
+
+    return False
+
+
+load_environment_file()
 
 # Security and session configuration
 app.secret_key = os.environ.get("SECRET_KEY", DEFAULT_DEV_SECRET)
